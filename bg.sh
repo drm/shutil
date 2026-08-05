@@ -82,9 +82,12 @@ _filter_pids() {
 }
 
 waitall() {
-	_filter_pids
-	if [ "${BG_PIDS[@]}" != "" ]; then
+	local status=0
+	if [ "${#BG_PIDS[@]}" -gt 0 ]; then
 		echo "Waiting for child processes to finish ..."
-		_all_pids 'wait'
+		for pid in "${BG_PIDS[@]}"; do
+			wait "$pid" || status=1
+		done
 	fi
+	[ "$status" -eq 0 ] || exit "$status"
 }
